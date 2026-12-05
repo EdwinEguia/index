@@ -41,6 +41,7 @@
         .input-control { display: flex; align-items: center; gap: 10px; margin-top: 5px; flex-wrap: wrap; }
         .input-control label { font-size: 0.85rem; font-weight: bold; color: #475569; }
         .input-control input[type="number"] { width: 100px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; text-align: center; }
+        .input-control input[type="text"].input-nota { flex: 1; min-width: 200px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; }
 
         .btn-register { background: #2980b9; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
         .btn-register:hover { background: #1f618d; }
@@ -74,7 +75,6 @@
 <body>
 
 <div class="wrapper">
-    
     
     <h1>Panel de Control de Donaciones</h1>
     <p>Utiliza el buscador para localizar artículos rápidamente, registra aportaciones y mantén el control al día.</p>
@@ -1008,6 +1008,21 @@
             <div class="progress-text">0% completado</div>
         </div>
 
+        <div class="item-card" data-id="otros" data-meta="50" data-nombre="otros">
+            <div class="item-info">
+                <span><strong>Otros</strong> (50 Piezas)</span>
+                <span class="item-meta-sub">Meta: 50</span>
+            </div>
+            <div class="input-control">
+                <label>Aportación:</label>
+                <input type="number" min="0" value="0" class="input-cantidad">
+                <input type="text" class="input-nota" placeholder="Descripción opcional (ej. Miel, pasta...)">
+                <button class="btn-register" onclick="registrarEspecie(this, 'Otros')">Registrar</button>
+            </div>
+            <div class="progress-container"><div class="progress-bar"></div></div>
+            <div class="progress-text">0% completado</div>
+        </div>
+
     </div>
 
     <!-- HISTORIAL ESPECIE -->
@@ -1091,6 +1106,7 @@
         const card = btn.closest('.item-card');
         const idRef = card.dataset.id;
         const inputCantidad = card.querySelector('.input-cantidad');
+        const inputNota = card.querySelector('.input-nota');
         const cantidad = parseFloat(inputCantidad.value) || 0;
 
         if (cantidad <= 0) {
@@ -1098,9 +1114,14 @@
             return;
         }
 
+        let nombreFinal = nombreArticulo;
+        if (inputNota && inputNota.value.trim() !== '') {
+            nombreFinal = `${nombreArticulo} (${inputNota.value.trim()})`;
+        }
+
         const { error } = await _supabase
             .from('historial_especie')
-            .insert([{ articulo: nombreArticulo, cantidad: cantidad, id_ref: idRef }]);
+            .insert([{ articulo: nombreFinal, cantidad: cantidad, id_ref: idRef }]);
 
         if (error) {
             alert('Error al registrar: ' + error.message);
@@ -1108,8 +1129,9 @@
         }
 
         inputCantidad.value = 0;
+        if (inputNota) inputNota.value = '';
         await cargarDatosSupabase();
-        alert(`¡Registrado con éxito! Se sumaron ${cantidad} a ${nombreArticulo}.`);
+        alert(`¡Registrado con éxito! Se sumaron ${cantidad} a ${nombreFinal}.`);
     }
 
     // --- ELIMINAR ENTRADA ESPECIE ---
